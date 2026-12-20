@@ -51,7 +51,7 @@
     <a href="familienprojekt.html#fortschritt">Dein Euro</a>
     <a class="menu-faq" href="#fragen">Fragen</a>
   <a href="familienprojekt.html">Bisherige Projektseite</a></div>
-  <div class="nav-actions"><button class="btn primary" data-pay>Demo ausprobieren</button><button class="navshare" aria-label="Projekt teilen" data-share><svg aria-hidden="true" class="ic"><use href="#teilen"></use></svg>Teilen</button></div>
+  <div class="nav-actions"><a class="btn primary" data-open-paypal href="familienprojekt.html#fortschritt">Unterstützen</a><button class="btn primary" data-pay data-static-hide="">Demo ausprobieren</button><button class="navshare" aria-label="Projekt teilen" data-share><svg aria-hidden="true" class="ic"><use href="#teilen"></use></svg>Teilen</button></div>
  </nav>
 </header>
 <main id="main">
@@ -88,14 +88,14 @@
    <h1 id="headline">Ein Zuhause<br><em>für Emily.<svg viewbox="0 0 90 81" fill="none" aria-hidden="true"><path d="M37 69C27 53 1 36 6 16C11-2 33 11 39 29C50 1 80-3 81 13C84 32 53 56 33 74M39 59C52 42 70 28 72 16"></path></svg></em></h1>
    <p class="voice">Wenn Emily uns eines Tages fragt, wer uns geholfen hat, möchten wir ihr dieses Bild zeigen.</p>
    <p class="pledge">Unser Bild hat eine Million Plätze. Schreib deinen Namen auf einen Probestein und entdecke, wie aus vielen einzelnen Steinen ein gemeinsames Bild wird.</p><div class="actions" id="first-choice">
-    <button class="btn primary" data-pay>Demo ausprobieren</button>
+    <a class="btn primary" data-open-paypal href="familienprojekt.html#fortschritt">Mit PayPal unterstützen</a><button class="btn clear" data-pay>Demo ausprobieren</button>
     <button type="button" class="btn clear" data-share><svg aria-hidden="true" class="ic"><use href="#teilen"></use></svg>Kostenlos teilen</button>
    </div>
-   <p class="hint"><a href="familienprojekt.html">Zur bisherigen Projektseite</a> · Echte Mosaikplätze sind hier noch nicht verfügbar.</p><div class="cover-links">
+   <p class="hint">Beiträge sind schon möglich. Sie reservieren und veröffentlichen noch keinen Mosaikplatz.</p><div class="cover-links">
     <a href="#demo-steine"><svg class="ic" aria-hidden="true"><use href="#play"></use></svg>Demo in 15 Sek.</a>
     <button type="button" id="one-euro" aria-haspopup="dialog">Wohin geht mein Euro?</button>
    </div>
-   <p id="safety">Kostenlos ausprobieren · Keine Zahlung oder Reservierung</p>
+   <p id="safety">Demo kostenlos · Beiträge freiwillig und einmalig</p>
   </div>
  </section>
  <div id="million" aria-hidden="true"></div>
@@ -397,7 +397,7 @@
   <h3>Und wenn es kein Haus wird?</h3>
   <p>Geben wir den Plan dauerhaft auf, legen wir das übrige Geld für Emilys Ausbildung und ihren Start ins Erwachsenenleben zurück.</p>
   <p class="hint">Private Unterstützung ohne Gegenleistung. Wir können keine Spendenbescheinigung ausstellen.</p>
-  <a href="familienprojekt.html#fortschritt" id="more-euro" class="plain">Alle Einzelheiten lesen <svg class="ic" aria-hidden="true"><use href="#pfeil"></use></svg></a>
+  <a href="familienprojekt.html#fortschritt" id="more-euro" class="plain" data-open-paypal="">Mit PayPal unterstützen<svg class="ic" aria-hidden="true"><use href="#pfeil"></use></svg></a>
  </div>
 </dialog>
 <dialog id="hello-sheet" aria-labelledby="hello-title">
@@ -494,5 +494,22 @@
  </div>
 </dialog>
 
-<script defer src="mosaik-public.js"></script></body>
+<script defer src="mosaik-public.js"></script><dialog id="paypal-support" aria-labelledby="paypal-support-title">
+ <div class="head"><h2 id="paypal-support-title">Unser Zuhause unterstützen</h2><button class="dismiss" id="paypal-close" type="button" aria-label="Schließen" autofocus>×</button></div>
+ <div class="inside">
+  <p>Dein freiwilliger Beitrag geht an <strong>Bernhard Hüttel</strong> und hilft bei der Anzahlung für unser Familienzuhause. Falls wir den Hausplan dauerhaft aufgeben, legen wir die übrigen Beiträge für Emilys Ausbildung und Start ins Erwachsenenleben zurück.</p>
+  <div class="actions" role="group" aria-label="Betrag auswählen">
+    <button class="btn" type="button" data-pay-euro="1" aria-pressed="true">1 €</button>
+    <button class="btn" type="button" data-pay-euro="5" aria-pressed="false">5 €</button>
+    <button class="btn" type="button" data-pay-euro="10" aria-pressed="false">10 €</button>
+  </div>
+  <p><label for="paypal-euro">Betrag in Euro (ab 1 €)</label><br><input id="paypal-euro" inputmode="decimal" type="text" maxlength="8" value="1" autocomplete="off"></p>
+  <p class="hint">Keine Gegenleistung oder Spendenbescheinigung. Eine Zahlung reserviert keinen Platz und veröffentlicht keinen Namen. Eingänge werden manuell geprüft.</p>
+  <details><summary>Vollständige Zweckregelung</summary><p>Du unterstützt mit einer freiwilligen, unentgeltlichen Zuwendung Bernhard Hüttel für das hier beschriebene private Familienvorhaben. Rechtlicher Empfänger ist Bernhard Hüttel; es handelt sich nicht um eine unmittelbare Schenkung an Emily. Die Beiträge sind zunächst für zusätzliches Eigenkapital für ein eigenes Familienzuhause vorgesehen. Objekt, Kaufzeitpunkt und Gesamtkosten stehen noch nicht fest. Geben wir den Hauswunsch dauerhaft auf, werden die dafür noch verfügbaren Beiträge als zweckgebundene Rücklage zugunsten Emilys geführt, insbesondere für ihre Ausbildung und ihren Start ins Erwachsenenleben. Über diesen Wechsel und die weitere Verwendung informieren wir auf dieser Website. Diese Rücklage bedeutet noch keine automatische Eigentumsübertragung an Emily. Eine freiwillige Rückzahlung allein wegen einer kleinen Gesamtsumme, einer Verzögerung oder dieses vorab beschriebenen Zweckwechsels ist nicht vorgesehen. Gesetzliche Ansprüche, insbesondere auf Rückzahlung, bleiben unberührt. Es werden keine Produkte, Werbeplätze, Eigentumsanteile oder Gravuren verkauft. Zahlungsgebühren können den verfügbaren Betrag mindern; der öffentliche Zähler zeigt bestätigte Beiträge vor Gebühren und abzüglich erfasster Rückzahlungen.</p></details>
+  <p><label><input id="paypal-ack" type="checkbox"> Ich habe die Zweckregelung gelesen und unterstütze freiwillig.</label></p>
+  <p id="paypal-status" role="status" class="hint"></p>
+  <a id="paypal-continue" class="btn primary full" role="link" aria-disabled="true" rel="noopener noreferrer">Weiter zu PayPal</a>
+  <p class="hint">Zahlung erst bei PayPal bestätigen. Prüfe dort Empfänger, Betrag und mögliche Gebühren. <a href="familienprojekt.html#datenschutz">Datenschutz</a></p>
+ </div>
+</dialog><script defer src="unterstuetzen.js"></script></body>
 </html>
