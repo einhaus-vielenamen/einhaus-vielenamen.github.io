@@ -4,15 +4,30 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; form-action 'none'; object-src 'none'; base-uri 'none'">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#10392f">
-<title>Ein Zuhause für Emily · Ein Haus – viele Namen</title>
+<meta name="theme-color" content="#fffbf3">
+<title>Ein Stein für Emily · Ein Haus – viele Namen</title>
 
-<meta name="description" content="Ein Familienbild aus einer Million Steinen. Probiere einen Namen aus, gestalte eine Grußkarte und entdecke die kostenlose Mosaik-Demo.">
+<meta name="description" content="Ein Zuhause für Emily. Entdecke deinen Namen in einem Bild aus einer Million Steinen. Teile die Geschichte von Bernhard und Ela oder hilf ab 1 € bei der Anzahlung.">
+<link rel="canonical" href="https://einhaus-vielenamen.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="de_DE">
+<meta property="og:url" content="https://einhaus-vielenamen.github.io/">
+<meta property="og:title" content="Ein Stein für Emily · Ein Haus – viele Namen">
+<meta property="og:description" content="Wo wäre dein Platz in diesem Bild? Tippe auf das Haus, probiere deinen Namen aus und schau zu, wie aus einer Million Steinen ein Zuhause für Emily entsteht.">
+<meta property="og:image" content="https://einhaus-vielenamen.github.io/bilder/auftakt-1230.webp">
+<meta property="og:image:alt" content="Ein Paar mit Kind blickt auf einen Bungalow im Abendlicht. KI-Wunschbild.">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="bilder/haus.svg">
 <link rel="preload" href="schrift/Fraunces_400Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="schrift/Fraunces_400Regular_Italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="mosaik-ton.webp" as="image">
-<link rel="stylesheet" href="mosaik-public.css"></head>
+<link rel="stylesheet" href="mosaik-public.css?v=13">
+<link rel="stylesheet" href="moment.css?v=14">
+<link rel="stylesheet" href="platz.css?v=13">
+<link rel="stylesheet" href="beitrag.css?v=13">
+<link rel="stylesheet" href="kontakt.css?v=15">
+<script type="module" src="kontakt.mjs?v=15"></script>
+</head>
 <body data-phase="public-demo">
 <a class="skip" href="#main">Zum Inhalt</a>
 <svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
@@ -47,56 +62,61 @@
   <button type="button" class="menu" id="menu-toggle" aria-label="Menü öffnen" aria-controls="nav-links" aria-expanded="false" hidden><span></span><span></span><span></span></button>
   <div class="links" id="nav-links">
     <a href="#unsere-geschichte">Unsere Geschichte</a>
-    <a href="#demo-steine">Demo</a>
-    <a href="familienprojekt.html#fortschritt">Dein Euro</a>
-    <a class="menu-faq" href="#fragen">Fragen</a>
-  <a href="familienprojekt.html">Bisherige Projektseite</a></div>
-  <div class="nav-actions"><a class="btn primary" data-open-paypal href="familienprojekt.html#fortschritt">Unterstützen</a><button class="btn primary" data-pay data-static-hide="">Demo ausprobieren</button><button class="navshare" aria-label="Projekt teilen" data-share><svg aria-hidden="true" class="ic"><use href="#teilen"></use></svg>Teilen</button></div>
+    <a href="#demo-steine">Mosaikfilm</a>
+    <a href="#fragen">Fragen</a>
+    <a href="#kontakt">Kontakt</a>
+  </div>
+  <div class="nav-actions"><a data-open-paypal href="familienprojekt.html#fortschritt" class="btn primary" aria-haspopup="dialog">Unterstützen</a><button class="navshare" aria-label="Projekt teilen" data-share><svg class="ic" aria-hidden="true"><use href="#teilen"></use></svg>Teilen</button></div>
  </nav>
 </header>
 <main id="main">
  <section class="titel" aria-labelledby="headline">
   <figure class="photograph">
-   <button type="button" id="explore" aria-label="Ins Familienbild zoomen und Steine entdecken">
-    <img width="1683" height="934" src="bilder/auftakt-1230.webp" srcset="bilder/auftakt-790.webp 790w, bilder/auftakt-1230.webp 1230w, bilder/auftakt-1683.webp 1683w" sizes="(max-width:760px) 126vw, 68vw" fetchpriority="high" alt="Wunschbild einer Familie im Abendlicht. Eltern mit ihrer kleinen Tochter auf dem Arm schauen zum Bungalow.">
+   <button type="button" id="explore" aria-label="Platz im Bild wählen" aria-describedby="seat-help key-help">
+    <img width="1683" height="934" src="bilder/auftakt-1230.webp" srcset="bilder/auftakt-790.webp 790w, bilder/auftakt-1230.webp 1230w, bilder/auftakt-1683.webp 1683w" sizes="(max-width:760px) 145vw, (max-width:1250px) 110vw, 86vw" fetchpriority="high" alt="Wunschbild einer Familie im Abendlicht. Eltern mit ihrer kleinen Tochter auf dem Arm schauen zum Bungalow.">
     <canvas id="pixel-mask" width="1683" height="934" aria-hidden="true"></canvas>
     <canvas id="name-film" aria-hidden="true" hidden></canvas>
    </button>
-   <figcaption id="cover-label">Wunschbild · KI</figcaption>
+   <canvas id="cut-paper" aria-hidden="true"></canvas>
    <div class="image-tools">
-    <button id="replay-names" type="button" hidden aria-label="Namensanimation wiederholen"><svg class="ic" aria-hidden="true"><use href="#zurueck"></use></svg></button>
-    <a class="hero-map" id="hero-map" href="#demo-steine" hidden><svg aria-hidden="true" class="ic"><use href="#weit"></use></svg>Bild erkunden</a>
+    <button id="replay-names" title="Beispielnamen einblenden" type="button" hidden aria-label="Namensanimation wiederholen"><svg class="ic" aria-hidden="true"><use href="#zurueck"></use></svg></button>
+    <a class="hero-map" aria-label="Bild erkunden" title="Bild erkunden" id="hero-map" href="#demo-steine" hidden><svg class="ic" aria-hidden="true"><use href="#weit"></use></svg>Bild erkunden</a>
    </div>
    <div id="first-stone" hidden>
-    <div class="name-stone">
-     <canvas id="hero-pair" width="1080" height="274" aria-hidden="true"></canvas>
-     <label for="try-name" id="try-label">
-      <span class="sr">Dein Name auf dem Probestein</span>
-      <input id="try-name" placeholder="Dein Name" maxlength="16" type="text" autocomplete="off" spellcheck="false" enterkeyhint="done" aria-describedby="name-privacy">
-     </label>
-    </div>
-    <div class="stone-tools">
-     <button type="button" id="hero-prompt"><svg class="ic" aria-hidden="true"><use href="#stift"></use></svg><span>Name ausprobieren</span></button>
-     <button type="button" id="greet" aria-haspopup="dialog"><svg class="ic" aria-hidden="true"><use href="#brief"></use></svg>Grußkarte</button>
-    </div>
+    <svg id="thread" width="100%" height="100%" aria-hidden="true"><path id="needle"></path></svg>
+    <i id="locator" aria-hidden="true"></i>
+    <label for="try-name" id="try-label">
+     <span id="pin-label">Demo · Nr. 447.386</span>
+     <span class="sr">Dein Name auf dem Probestein</span>
+     <input id="try-name" placeholder="Dein Name" aria-label="Dein Name auf dem Probestein" maxlength="16" type="text" autocomplete="off" spellcheck="false" enterkeyhint="go" aria-describedby="name-privacy pin-label">
+     <svg class="ic" aria-hidden="true"><use href="#stift"></use></svg>
+    </label>
+    <span class="sr" id="key-help">Mit den Pfeiltasten den Platz bewegen. Mit der Eingabetaste zum Namen wechseln.</span>
     <span class="sr" id="name-privacy">Kostenlose Vorschau. Die Eingabe bleibt auf diesem Gerät und reserviert keinen Platz.</span>
     <p id="try-warning" role="status" hidden></p>
+    <span id="place-status" class="sr" role="status"></span>
    </div>
+   <figcaption id="picture-caption">
+    <span><span id="seat-help">Tippe auf deinen Platz im Bild.</span> <span id="cover-label">Demo · KI-Wunschbild</span></span>
+    <a href="#demo-steine" id="cover-film"><svg class="ic" aria-hidden="true"><use href="#play"></use></svg><span>Mosaikfilm</span> <small>15 Sek.</small></a>
+   </figcaption>
   </figure>
   <div class="appeal">
-   <div class="authors"><svg aria-hidden="true" class="ic"><use href="#ort"></use></svg>Bernhard &amp; Ela <span>·</span> Schirmitz</div>
-   <h1 id="headline">Ein Zuhause<br><em>für Emily.<svg viewbox="0 0 90 81" fill="none" aria-hidden="true"><path d="M37 69C27 53 1 36 6 16C11-2 33 11 39 29C50 1 80-3 81 13C84 32 53 56 33 74M39 59C52 42 70 28 72 16"></path></svg></em></h1>
-   <p class="voice">Wenn Emily uns eines Tages fragt, wer uns geholfen hat, möchten wir ihr dieses Bild zeigen.</p>
-   <p class="pledge">Unser Bild hat eine Million Plätze. Schreib deinen Namen auf einen Probestein und entdecke, wie aus vielen einzelnen Steinen ein gemeinsames Bild wird.</p><div class="actions" id="first-choice">
-    <a class="btn primary" data-open-paypal href="familienprojekt.html#fortschritt">Mit PayPal unterstützen</a><button class="btn clear" data-pay>Demo ausprobieren</button>
-    <button type="button" class="btn clear" data-share><svg aria-hidden="true" class="ic"><use href="#teilen"></use></svg>Kostenlos teilen</button>
+   <p class="authors"><svg class="ic" aria-hidden="true"><use href="#ort"></use></svg>Bernhard &amp; Ela <span>·</span> Schirmitz</p>
+   <h1 id="headline">Ein Stein <br><em>für Emily.<svg viewBox="0 0 90 81" fill="none" aria-hidden="true"><path d="M37 69C27 53 1 36 6 16C11-2 33 11 39 29C50 1 80-3 81 13C84 32 53 56 33 74M39 59C52 42 70 28 72 16"/></svg></em></h1>
+   <p class="voice">Wenn Emily uns eines Tages fragt, wer uns auf dem Weg nach Hause geholfen hat, möchten wir ihr dieses Bild zeigen.</p>
+   <p class="pledge">Unser Bild hat <strong>eine Million Steine.</strong> Schon <strong>1&nbsp;€</strong> hilft uns bei der Anzahlung fürs Haus.</p>
+   <div class="actions" id="first-choice">
+    <a data-open-paypal href="familienprojekt.html#fortschritt" class="btn primary" aria-haspopup="dialog"><svg class="ic" aria-hidden="true"><use href="#herz"></use></svg>Ab 1 € helfen</a>
+    <button type="button" class="btn clear" data-share><svg class="ic" aria-hidden="true"><use href="#teilen"></use></svg>Teilen</button>
    </div>
-   <p class="hint">Beiträge sind schon möglich. Sie reservieren und veröffentlichen noch keinen Mosaikplatz.</p><div class="cover-links">
-    <a href="#demo-steine"><svg class="ic" aria-hidden="true"><use href="#play"></use></svg>Demo in 15 Sek.</a>
-    <button type="button" id="one-euro" aria-haspopup="dialog">Wohin geht mein Euro?</button>
-   </div>
-   <p id="safety">Demo kostenlos · Beiträge freiwillig und einmalig</p>
+   <div class="assurance"><p id="safety">PayPal · Wunschplatz per Code</p>
+   <div class="cover-links"><button type="button" id="one-euro" aria-haspopup="dialog">Wohin geht mein Euro?</button></div></div>
   </div>
+ </section>
+ <section id="public-progress" class="wrap" aria-labelledby="public-title" hidden>
+   <div><p class="eyebrow" id="public-date"></p><h2 id="public-title"></h2><p id="public-stage"></p><progress id="public-bar" aria-label="Fortschritt zur nächsten Etappe"></progress></div>
+   <div><label for="occupied-spot">Ist dieser Platz schon belegt?</label><div><input id="occupied-spot" type="text" maxlength="7" inputmode="numeric" placeholder="Platznummer"><button type="button" id="occupied-check" class="btn">Prüfen</button></div><p id="occupied-answer" role="status">Die Nummernsuche zeigt den letzten anonymen Stand.</p></div>
  </section>
  <div id="million" aria-hidden="true"></div>
  <noscript><div class="wrap">Für die interaktive Demo aktiviere bitte JavaScript. <a href="https://einhaus-vielenamen.github.io/">einhaus-vielenamen.github.io</a>.</div></noscript>
@@ -105,7 +125,7 @@
    <div class="stone-head">
     <p class="eyebrow" id="brick-kicker">Eine Million Plätze</p>
     <h2 id="brick-title" tabindex="-1">Wer baut <em>neben dir?</em></h2>
-    <p id="brick-lead">Für jeden vollen Euro setzt du einen Stein ins Bild. Du entscheidest, wo er liegt und ob dein Name darauf steht.</p>
+    <p id="brick-lead">Pro vollem Euro können wir nach der Prüfung einen anonymen Stein zuordnen. Wähle dafür einen Wunschplatz.</p>
     <div id="welcome" hidden>
       <canvas id="welcome-pair" class="pair-picture" width="1080" height="274" aria-label="Einladender Stein und dein Entwurf"></canvas>
       <p class="hint" id="welcome-hint"></p>
@@ -156,8 +176,8 @@
   <div class="wrap storybook" id="album">
    <div class="family-intro">
     <p class="eyebrow" id="story-title">Bernhard, Ela und Emily</p>
-    <h2>Ein Strich <em>am Türrahmen.</em></h2>
-    <p>Wir sparen für ein Zuhause hier bei uns in der Oberpfalz. In zehn Jahren möchten wir dort noch sehen können, wie klein Emily heute ist.</p>
+    <h2>Wenn Emily <em>größer ist.</em></h2>
+    <p>Wir sind Bernhard und Ela aus der Oberpfalz. Wenn wir uns unser Zuhause mit Emily vorstellen, dann sieht das ungefähr so aus.</p>
    </div>
    <div class="comic-pictures" id="comic-pictures" aria-label="Familienalbum">
     <figure data-panel="messen" class="memory-pic"><img width="1425" height="950" src="bilder/album/messen-750.webp" srcset="bilder/album/messen-750.webp 750w, bilder/album/messen-1425.webp 1425w" sizes="(max-width:760px) 92vw, 48vw" loading="lazy" decoding="async" alt="Familiencomic. Bernhard misst Emily am Türrahmen. Sie steht auf Zehenspitzen und Ela muss lachen."></figure>
@@ -213,12 +233,13 @@
   <div class="wrap" id="demo-story">
    <div class="film-head">
     <p class="eyebrow">Kostenlose Mosaik-Demo</p>
-    <h2 id="sample-title" tabindex="-1">So wächst <em>unser Bild.</em></h2>
-    <p>Vom ersten Namen bis zum letzten Stein. Der Zeitraffer füllt eine Million Plätze in 15 Sekunden. Alle 120 Beispielnamen sind erfunden.</p>
+    <h2 id="sample-title" tabindex="-1">Stein für Stein <em>entsteht unser Bild.</em></h2>
+    <p id="film-intro">In 15 Sekunden vom ersten Stein zur ganzen Million. Die 120 Beispielnamen sind erfunden.</p>
    </div>
    <div class="film-stage">
     <button id="film-screen" aria-label="Zeitraffer abspielen" type="button" aria-describedby="film-note">
      <canvas width="1440" height="800" id="film-canvas" aria-hidden="true"></canvas>
+     <span id="film-pin" hidden><span></span></span>
      <span id="film-still" hidden><svg class="ic" aria-hidden="true"><use href="#play"></use></svg></span>
     </button>
     <div class="film-readout">
@@ -236,18 +257,19 @@
      <button type="button" data-film="names">120 Namen</button>
      <button type="button" data-film="full">Ganzes Bild</button>
     </div>
+    <div id="film-after" hidden><a data-open-paypal class="btn" href="familienprojekt.html#fortschritt">Ab 1 € helfen</a><button type="button" id="make-story" class="btn"><svg class="ic" aria-hidden="true"><use href="#camera"></use></svg>Story gestalten</button><button type="button" class="plain" id="again-short"><svg class="ic" aria-hidden="true"><use href="#zurueck"></use></svg>Nochmal</button></div>
     <p id="film-note" role="status">Die Demo läuft nur auf deinem Gerät. Du zahlst nichts.</p>
    </div>
    <div class="film-teach">
     <ol class="film-guide">
-     <li><svg class="ic" aria-hidden="true"><use href="#stein"></use></svg><div><strong>Dein Beitrag</strong><p>Im geplanten Ablauf steht 1 € für einen virtuellen Stein und 10 € für zehn. Die Demo kostet nichts; echte Beiträge buchen hier keine Steine.</p></div></li>
+     <li><svg class="ic" aria-hidden="true"><use href="#stein"></use></svg><div><strong>Dein Beitrag</strong><p>Füge den Platzcode in deine PayPal-Nachricht ein. Nach unserer Prüfung steht jeder volle Euro für einen anonymen Stein. Der Film bleibt eine kostenlose Demo.</p></div></li>
      <li><svg class="ic" aria-hidden="true"><use href="#raster"></use></svg><div><strong>Dein Platz im Bild</strong><p>Wähle in der Demo freie Plätze selbst, einzeln oder nebeneinander. Ein Name ist freiwillig.</p></div></li>
-     <li><svg class="ic" aria-hidden="true"><use href="#teilen"></use></svg><div><strong>Wen hättest du gern neben dir?</strong><p>Später sollst du einen Nachbarplatz vorschlagen können, wenn er frei ist. Heute kannst du kostenlos eine Grußkarte erstellen.</p></div></li>
+     <li><svg class="ic" aria-hidden="true"><use href="#teilen"></use></svg><div><strong>Wen hättest du gern neben dir?</strong><p>Teil deine Story mit jemandem, den du gern neben dir hättest. Die Namen auf der Karte wählst du selbst.</p></div></li>
     </ol>
     <div class="film-actions">
      <div class="take-slot" id="take-film"></div>
-     <button class="btn" type="button" id="try-demo">Selbst Steine testen</button>
-     <button type="button" class="plain" data-pay>Demo ausprobieren</button>
+     <button class="btn" type="button" id="try-demo">Steine setzen</button>
+     <a data-open-paypal href="familienprojekt.html#fortschritt" class="plain" aria-haspopup="dialog"><svg class="ic" aria-hidden="true"><use href="#herz"></use></svg>Mit PayPal helfen</a>
     </div>
    </div>
   </div>
@@ -286,7 +308,7 @@
   <div class="wrap"><details id="examples-list"><summary>Alle 120 Beispielnamen ansehen</summary><p>Die Namen sind frei erfunden. Tippe auf einen Namen, um seinen Platz im Bild zu finden.</p><div id="names-list"></div></details></div>
   </div>
  </section>
- <section class="logbook" id="tagebuch" aria-labelledby="book-title">
+ <details class="fold" id="tagebuch"><summary class="wrap"><span><svg class="ic" aria-hidden="true"><use href="#buch"></use></svg>Unser Projekttagebuch</span><small>Was gibt es Neues?</small></summary><section class="logbook" id="tagebuch-inhalt" aria-labelledby="book-title">
   <div class="wrap">
    <div><p class="eyebrow">Unser Projekttagebuch</p>
     <h2 id="book-title">Was es bei uns <em>Neues gibt.</em></h2>
@@ -304,8 +326,8 @@
      <a class="plain" href="#unsere-geschichte">Zum Familienalbum</a></article>
    </div>
   </div>
- </section>
- <section class="section wishes" id="namenswand" aria-labelledby="wish-title">
+ </section></details>
+ <details class="fold" id="namenswand"><summary class="wrap"><span><svg class="ic" aria-hidden="true"><use href="#brief"></use></svg>Eine Wunschkarte für Emily</span><small>Deinen Gruß gestalten</small></summary><section class="section wishes" id="namenswand-inhalt" aria-labelledby="wish-title">
   <div class="wrap stationery">
    <div class="write-intro">
     <p class="eyebrow">Deine Wunschkarte</p>
@@ -359,13 +381,15 @@
     <button type="button" class="plain" id="wall-more" hidden>Weitere Namen ansehen</button>
    </div>
   </div>
- </section>
+ </section></details>
  <section class="wrap section pair questions" id="fragen" aria-labelledby="faq-title">
-  <div><h2 id="faq-title">Häufige Fragen</h2><p>Kontakt und bisherige Projektinformationen findest du auf der bisherigen Projektseite.</p></div>
-  <div><details><summary>Warum eine Million Steine?</summary>
-  <p>Tausend Reihen mit je tausend Plätzen ergeben das Familienbild. Die Million beschreibt die Bildgröße, nicht ein Sammelziel. Du kannst es in der kostenlosen Demo erkunden.<a href="#million">Gesamtbild</a> zu einer Nummer springen oder die </p></details>
+  <div><h2 id="faq-title">Häufige Fragen</h2><p>Noch etwas offen?</p><a class="post-quick" href="#kontakt"><svg class="ic" aria-hidden="true"><use href="#brief"></use></svg>Schreib uns</a></div>
+  <div><details><summary>Was passiert, wenn ich heute 1 € gebe?</summary><p>Dein Beitrag geht über PayPal an Bernhard Hüttel für die Anzahlung. Wir prüfen die Eingänge selbst. Mit dem Platzcode in deiner PayPal-Nachricht können wir ab deinem Wunschplatz einen freien Stein je vollem Euro zuordnen. Ohne Code bleibt es bei der Unterstützung. Die Demo reserviert keinen Platz. Wir veröffentlichen keinen PayPal-Namen.</p></details>
+  <details><summary>Wo finde ich meinen Platzcode?</summary><p>Tippe auf „Ab 1 € helfen“. Wähle deinen Betrag und kopiere den angezeigten Code. Füge bei PayPal nur diesen Code als Nachricht ein. Wenn du Betrag oder Wunschplatz änderst, kopiere den neuen Code. Du kannst auch ohne Zuordnung helfen.</p><p>Deine Zahlung ist schon raus? Bitte zahle nicht noch einmal. <a href="#kontakt">Schreib uns</a> und nenne, falls bekannt, deine öffentliche Platznummer.</p></details>
+  <details><summary>Warum eine Million Steine?</summary>
+  <p>Unser Bild hat tausend Reihen mit je tausend Plätzen. Die Million beschreibt die Größe des Bildes. Die <a href="#demo-steine">kostenlose Demo</a> zeigt, wie es entsteht.</p></details>
   <details><summary>Was passiert, wenn ihr kein Haus findet?</summary><p>Wir sammeln zusätzliches Eigenkapital. Auch eine Teilsumme hilft. Objekt, Zeitpunkt und Gesamtpreis sind offen. Deshalb nennen wir kein festes Finanzierungsziel. Eine längere Suche allein bedeutet noch keine dauerhafte Aufgabe.</p><p id="failure-policy">Du unterstützt mit einer freiwilligen, unentgeltlichen Zuwendung Bernhard Hüttel für das hier beschriebene private Familienvorhaben. Rechtlicher Empfänger ist Bernhard Hüttel. Es handelt sich nicht um eine unmittelbare Schenkung an Emily. Die Beiträge sind zunächst für zusätzliches Eigenkapital für ein eigenes Familienzuhause vorgesehen. Objekt, Kaufzeitpunkt und Gesamtkosten stehen noch nicht fest. Geben wir den Hauswunsch dauerhaft auf, werden die dafür noch verfügbaren Beiträge als zweckgebundene Rücklage zugunsten Emilys geführt, insbesondere für ihre Ausbildung und ihren Start ins Erwachsenenleben. Über diesen Wechsel und die weitere Verwendung informieren wir auf dieser Website. Diese Rücklage bedeutet noch keine automatische Eigentumsübertragung an Emily. Eine freiwillige Rückzahlung allein wegen einer kleinen Gesamtsumme, einer Verzögerung oder dieses vorab beschriebenen Zweckwechsels ist nicht vorgesehen. Gesetzliche Ansprüche, insbesondere auf Rückzahlung, bleiben unberührt. Es werden keine Produkte, Werbeplätze, Eigentumsanteile oder Gravuren verkauft. Zahlungsgebühren können den verfügbaren Betrag mindern. Der öffentliche Zähler zeigt bestätigte Beiträge vor Gebühren und abzüglich erfasster Rückzahlungen.</p></details>
-<details><summary>Kann ich kostenlos mitmachen – und was zeigt die Demo?</summary><p>Ja. In der Demo siehst du erst einzelne Steine mit 120 erfundenen Namen, dann das vollständige Bild. Du kannst zoomen, freie Plätze wählen und deinen Namen ausprobieren. Deine Teststeine bleiben bis zum Neuladen auf deinem Gerät. Nichts wird gebucht oder veröffentlicht.<a href="#demo-steine">kostenlosen Demo</a> siehst du erst einzelne Steine mit 120 erfundenen Namen. Dann füllt der Zeitraffer alle 1.000.000 Plätze. Die Million ist die Größe des Bildes. Die Animation zeigt keinen Zahlungsstand. Unter „Selbst Steine testen“ kannst du zoomen, Plätze wählen und deinen Namen ausprobieren. Deine Teststeine bleiben bis zum Neuladen auf deinem Gerät. Mit „Auswahl übernehmen“ prüfst du die Nummern im Projekt und übernimmst deinen Entwurf. Reservieren und Bestätigen sind eigene Schritte.</p></details>
+<details><summary>Kann ich kostenlos mitmachen – und was zeigt die Demo?</summary><p>Ja. In der Demo siehst du erst einzelne Steine mit 120 erfundenen Namen, dann das vollständige Bild. Du kannst zoomen, freie Plätze wählen und deinen Namen ausprobieren. Deine Teststeine bleiben bis zum Neuladen auf deinem Gerät. Nichts wird gebucht oder veröffentlicht.</p></details>
 <details><summary>Gibt es eine Spendenbescheinigung?</summary><p>Wir sind ein privates Familienprojekt und keine als gemeinnützig anerkannte Organisation. Wir stellen keine steuerliche Spendenbescheinigung aus.</p></details></div>
  </section>
  <section class="sharing" aria-labelledby="sharing-title">
@@ -373,9 +397,10 @@
    <div class="closing">
     <p class="eyebrow">Ein Haus – viele Namen</p>
     <h2 id="sharing-title">Wer ist für dich <em>Zuhause?</em></h2>
-    <p>Wessen Schuhe standen früher neben deinen im Flur? Erzähl diesem Menschen von Emily oder <a href="familienprojekt.html#fortschritt">schick eine Einladung zum Mitbauen</a>.</p>
+    <p>Wessen Schuhe standen früher neben deinen im Flur? Schick diesem Menschen einen kleinen Gruß oder erzähle ihm von unserem Hauswunsch.</p>
     <div class="actions"><button class="btn primary" data-share><svg aria-hidden="true" class="ic"><use href="#teilen"></use></svg>Projekt teilen</button><button type="button" class="btn clear" data-copy><svg aria-hidden="true" class="ic"><use href="#kopie"></use></svg>Link kopieren</button></div>
     <div class="media-actions">
+      <button type="button" class="plain" data-story><svg class="ic" aria-hidden="true"><use href="#camera"></use></svg>Eigene Story gestalten</button>
       <button id="share-comic" class="plain" type="button"><svg aria-hidden="true" class="ic"><use href="#buch"></use></svg>Comic für deine Story</button>
       <button id="share-image" class="plain" type="button"><svg aria-hidden="true" class="ic"><use href="#camera"></use></svg>Titelbild speichern</button>
     </div>
@@ -383,21 +408,57 @@
    <figure><img width="1425" height="950" src="bilder/album/namen-750.webp" srcset="bilder/album/namen-750.webp 750w, bilder/album/namen-1425.webp 1425w" sizes="(max-width:760px) 92vw, 45vw" loading="lazy" decoding="async" alt="Familiencomic. Emily entdeckt mit Mama und Papa die Namen im Album."></figure>
   </div>
  </section>
+ <section id="kontakt" aria-labelledby="post-title" data-project-mail="einhausvielenamen@gmail.com">
+  <div class="wrap post-layout">
+   <div class="post-intro">
+    <p class="eyebrow">Kontakt</p>
+    <h2 id="post-title">Schreib <em>uns.</em></h2>
+    <p>Du suchst deinen Stein oder möchtest über unser Familienprojekt berichten? Wir lesen deine Nachricht persönlich.</p>
+    <p class="post-from">Bernhard &amp; Ela</p>
+   </div>
+   <div class="post-card">
+    <div class="post-heading"><strong>Ein Haus – viele Namen</strong><a data-post="address" href="mailto:einhausvielenamen@gmail.com">einhausvielenamen@gmail.com</a></div>
+    <div class="post-stamp" aria-hidden="true"><img src="bilder/haus.svg" alt="" width="42" height="42" loading="lazy"><svg viewBox="0 0 62 26"><path d="M1 7Q13 1 27 6T57 4M1 13Q13 7 27 12T57 10M1 19Q13 13 27 18T57 16"/></svg></div>
+    <div data-post="panel" hidden>
+     <label for="post-topic">Worum geht’s?</label>
+     <div class="post-select">
+      <select id="post-topic" data-post="topic" aria-describedby="post-hint">
+       <option value="projekt">Frage zum Projekt</option>
+       <option value="stein">Mein Stein oder Beitrag</option>
+       <option value="presse">Presse und Kooperationen</option>
+       <option value="daten">Anzeigename und Datenschutz</option>
+      </select>
+      <svg class="ic" aria-hidden="true" viewBox="0 0 20 20"><path d="m4 7 6 6 6-6"/></svg>
+     </div>
+     <p id="post-hint" class="post-help" data-post="hint" aria-live="polite"></p>
+     <div class="post-actions">
+      <a class="btn" data-post="mail" hidden><svg class="ic" aria-hidden="true"><use href="#brief"></use></svg>E-Mail schreiben</a>
+      <button type="button" class="btn" data-post="reveal" aria-expanded="false" aria-controls="post-preview" hidden><svg class="ic" aria-hidden="true"><use href="#brief"></use></svg><span data-post="showtext">Entwurf ansehen</span></button>
+      <button type="button" class="plain" data-post="copy" hidden><svg class="ic" aria-hidden="true"><use href="#kopie"></use></svg><span data-post="copytext">Text kopieren</span></button>
+     </div>
+     <p class="post-note" data-post="state"></p>
+     <div class="post-draft" id="post-preview" data-post="preview" hidden><strong data-post="subject"></strong><p data-post="body"></p></div>
+     <p data-post="status" role="status"></p>
+    </div>
+    <p class="post-current" data-post="fallback" hidden>Weitere Kontaktinformationen findest du im <a href="familienprojekt.html#impressum">Impressum</a>.</p>
+   </div>
+  </div>
+ </section>
 </main>
-<footer id="rechtliches" class="wrap"><div class="legal"><a href="familienprojekt.html#impressum">Impressum</a> <a href="familienprojekt.html#datenschutz">Datenschutz</a> <a href="familienprojekt.html#transparenz">Transparenz</a></div><p class="credit">Titelmotiv und Comics sind KI-Wunschbilder. Probesteine, Namen und Grußkarten bleiben beim Erstellen auf deinem Gerät. Die 120 Beispielnamen sind erfunden. Diese Mosaikseite erfasst keine Zahlungen oder Reservierungen.</p></footer>
-<div class="dock" id="dock" hidden data-static-hide=""><div class="actions"><button class="btn primary" data-pay>Demo ausprobieren</button><button class="btn secondary" data-share><svg aria-hidden="true" class="ic"><use href="#teilen"></use></svg>Projekt teilen</button></div></div>
+<footer id="rechtliches" class="wrap"><div class="legal"><a class="post-nav" href="#kontakt"><svg class="ic" aria-hidden="true"><use href="#brief"></use></svg>Kontakt</a> <a href="familienprojekt.html">Projektinfos</a> <a href="familienprojekt.html#impressum">Impressum</a> <a href="familienprojekt.html#datenschutz">Datenschutz</a> <a href="familienprojekt.html#transparenz">Transparenz</a></div><p class="credit">Titelmotiv und Comics sind KI-Wunschbilder. Probesteine, Namen und Grußkarten bleiben beim Erstellen auf deinem Gerät. Die 120 Beispielnamen sind erfunden. Erst nach unserer Prüfung zählen die per Platzcode zugeordneten Steine.</p></footer>
+<div class="dock" id="dock" hidden><div class="actions"><a data-open-paypal href="familienprojekt.html#fortschritt" class="btn primary" aria-haspopup="dialog"><svg class="ic" aria-hidden="true"><use href="#herz"></use></svg>Ab 1 € helfen</a><button class="btn secondary" data-share><svg class="ic" aria-hidden="true"><use href="#teilen"></use></svg>Teilen</button></div></div>
 <p class="notice" role="status" id="share-status"></p>
 <dialog id="euro-sheet" aria-labelledby="euro-heading">
- <div class="head"><h2 id="euro-heading">Was wir mit dem Mosaik vorhaben</h2><button class="dismiss" data-close aria-label="Schließen" autofocus><svg aria-hidden="true" class="ic"><use href="#close"></use></svg></button></div>
+ <div class="head"><h2 id="euro-heading">Was dein Euro bewirkt</h2><button class="dismiss" data-close aria-label="Schließen" autofocus><svg aria-hidden="true" class="ic"><use href="#close"></use></svg></button></div>
  <div class="inside">
   <h3>Wofür sparen wir?</h3>
   <p>Wir sind Bernhard und Ela aus Schirmitz. Wir sparen selbst für ein Haus in der Umgebung. Dein Beitrag geht an Bernhard Hüttel und ergänzt unser Eigenkapital für die Anzahlung. Ein konkretes Haus haben wir noch nicht ausgesucht.</p>
   <h3>Wofür steht der Stein?</h3>
-  <p>Geplant ist ein virtueller Stein je bestätigtem vollem Euro. Die Million ist die Zahl der Plätze im Bild. Hier kannst du nur kostenlos testen.</p>
+  <p>Die Million beschreibt die Zahl der Plätze im Bild. Mit dem Platzcode in deiner PayPal-Nachricht können wir pro vollem Euro einen anonymen Stein vergeben. Der Wunschplatz ist bis zur Prüfung unverbindlich. Der Film läuft unabhängig davon.</p>
   <h3>Und wenn es kein Haus wird?</h3>
   <p>Geben wir den Plan dauerhaft auf, legen wir das übrige Geld für Emilys Ausbildung und ihren Start ins Erwachsenenleben zurück.</p>
   <p class="hint">Private Unterstützung ohne Gegenleistung. Wir können keine Spendenbescheinigung ausstellen.</p>
-  <a href="familienprojekt.html#fortschritt" id="more-euro" class="plain" data-open-paypal="">Mit PayPal unterstützen<svg class="ic" aria-hidden="true"><use href="#pfeil"></use></svg></a>
+  <a href="familienprojekt.html#fortschritt" id="more-euro" class="btn full" data-open-paypal>Mit PayPal unterstützen</a>
  </div>
 </dialog>
 <dialog id="hello-sheet" aria-labelledby="hello-title">
@@ -417,16 +478,39 @@
 <dialog id="share-sheet" aria-labelledby="share-title">
  <div class="head"><h2 id="share-title">Projekt teilen</h2><button class="dismiss" aria-label="Schließen" data-close><svg aria-hidden="true" class="ic"><use href="#close"></use></svg></button></div>
  <div class="inside">
-  <p>Wem möchtest du von unserem Hauswunsch erzählen?</p>
+  <p>Vielleicht kennst du jemanden, der seinen Namen auch im Bild sehen möchte.</p>
   <div class="social-preview">
    <img alt="" src="bilder/auftakt-790.webp" width="790" height="438" loading="lazy">
    <div><strong>Ein Zuhause für Emily</strong><small>Ein Haus – viele Namen</small></div>
   </div>
-<p class="hint" id="general-tip">Dieser allgemeine Link führt zur öffentlichen Projektseite. Deine Steinnummer bleibt hier privat.</p>
-  <label for="project-url">Link zur öffentlichen Website</label>
-  <input id="project-url" readonly value="https://einhaus-vielenamen.github.io/">
-  <button class="btn full" type="button" data-copy><svg aria-hidden="true" class="ic"><use href="#kopie"></use></svg>Link kopieren</button>
+  <div class="share-options">
+   <button id="share-native" type="button" class="btn full" hidden><svg class="ic" aria-hidden="true"><use href="#teilen"></use></svg>Link teilen</button>
+   <button type="button" class="btn full" data-copy><svg class="ic" aria-hidden="true"><use href="#kopie"></use></svg>Link kopieren</button>
+   <button type="button" class="btn full secondary" data-story><svg class="ic" aria-hidden="true"><use href="#camera"></use></svg>Eigene Story gestalten</button>
+  </div>
+  <button id="greet" class="plain" type="button" aria-haspopup="dialog"><svg class="ic" aria-hidden="true"><use href="#brief"></use></svg>Grußkarte schreiben</button>
   <p class="hint" id="copy-result" role="status"></p>
+  <label for="project-url">Öffentlicher Projektlink</label>
+  <input id="project-url" readonly value="https://einhaus-vielenamen.github.io/">
+  <p class="hint" id="general-tip">Der Link enthält weder deinen Namen noch eine Steinnummer.</p>
+ </div>
+</dialog>
+<dialog id="story-sheet" aria-labelledby="format-title">
+ <div class="head"><h2 id="format-title">Deine Story</h2><button class="dismiss" data-close aria-label="Schließen" autofocus><svg class="ic" aria-hidden="true"><use href="#close"></use></svg></button></div>
+ <div class="inside">
+   <div id="format-look"><canvas id="format-photo" width="1080" height="1920" role="img" aria-label="Vorschau des Storybilds"></canvas></div>
+   <div class="format-tools">
+    <p>Wen hättest du gern neben dir?</p>
+    <div class="hello-names">
+     <label>Dein Name<input type="text" id="format-from" maxlength="16" autocomplete="off" placeholder="Ich"></label>
+     <label>Neben dir<input type="text" id="format-to" maxlength="16" autocomplete="off" placeholder="Du"></label>
+    </div>
+    <p class="hint">Der QR-Code führt zu unserer öffentlichen Seite. Er enthält weder Namen noch Platznummern.</p>
+    <button id="share-format" type="button" class="btn full" hidden><svg class="ic" aria-hidden="true"><use href="#teilen"></use></svg>Story teilen</button>
+    <a class="btn full" id="save-format" download="Ein-Haus-viele-Namen-Story.png"><svg class="ic" aria-hidden="true"><use href="#sichern"></use></svg>Bild speichern</a>
+    <button type="button" id="format-copy" class="plain"><svg class="ic" aria-hidden="true"><use href="#kopie"></use></svg>Link für die Story kopieren</button>
+    <p class="hint" id="format-message" role="status"></p>
+   </div>
  </div>
 </dialog>
 <dialog id="picture-sheet" aria-labelledby="picture-title">
@@ -494,22 +578,51 @@
  </div>
 </dialog>
 
-<script defer src="mosaik-public.js"></script><dialog id="paypal-support" aria-labelledby="paypal-support-title">
- <div class="head"><h2 id="paypal-support-title">Unser Zuhause unterstützen</h2><button class="dismiss" id="paypal-close" type="button" aria-label="Schließen" autofocus>×</button></div>
+<script defer src="platz.js?v=12"></script>
+<script defer src="mosaik-public.js?v=13"></script>
+<script defer src="moment.js?v=13"></script>
+<dialog id="paypal-support" aria-labelledby="paypal-support-title">
+ <div class="head"><h2 id="paypal-support-title">Dein Platz für Emily</h2><button class="dismiss" id="paypal-close" type="button" aria-label="Schließen" autofocus><svg class="ic" aria-hidden="true"><use href="#close"></use></svg></button></div>
  <div class="inside">
-  <p>Dein freiwilliger Beitrag geht an <strong>Bernhard Hüttel</strong> und hilft bei der Anzahlung für unser Familienzuhause. Falls wir den Hausplan dauerhaft aufgeben, legen wir die übrigen Beiträge für Emilys Ausbildung und Start ins Erwachsenenleben zurück.</p>
-  <div class="actions" role="group" aria-label="Betrag auswählen">
-    <button class="btn" type="button" data-pay-euro="1" aria-pressed="true">1 €</button>
-    <button class="btn" type="button" data-pay-euro="5" aria-pressed="false">5 €</button>
-    <button class="btn" type="button" data-pay-euro="10" aria-pressed="false">10 €</button>
+  <p>Für unsere Anzahlung in der Oberpfalz. Empfänger ist <strong>Bernhard Hüttel</strong>.</p>
+  <fieldset class="betrag"><legend>Einmaliger Betrag</legend>
+   <div id="pay-values">
+    <button type="button" data-pay-euro="1" aria-pressed="true">1 €</button>
+    <button type="button" data-pay-euro="5" aria-pressed="false">5 €</button>
+    <button type="button" data-pay-euro="10" aria-pressed="false">10 €</button>
+    <button type="button" id="pay-more" aria-pressed="false" aria-controls="pay-own">Wunschbetrag</button>
+   </div>
+   <label id="pay-own" hidden>Betrag in Euro<input id="paypal-euro" inputmode="decimal" type="text" maxlength="8" value="1" autocomplete="off" placeholder="z. B. 12,50" aria-describedby="paypal-status"></label>
+  </fieldset>
+  <div id="pay-for">
+   <div id="pay-box">
+    <strong id="pay-caption" aria-live="polite"></strong>
+    <details id="choose"><summary>Startplatz wählen oder ändern</summary>
+     <label for="pay-place">Wunschplatz von 1 bis 1.000.000</label>
+     <input id="pay-place" type="text" inputmode="numeric" maxlength="7" placeholder="Nächster freier Platz" autocomplete="off">
+    </details>
+    <div id="pay-send">
+     <p>Kopiere den Code. Füge bei PayPal <b>nur den Code</b> ins Nachrichtenfeld ein.</p>
+     <input id="pay-code" type="text" aria-label="Dein Platzcode für PayPal" readonly autocomplete="off" spellcheck="false">
+     <button id="pay-copy" type="button" class="btn">Platzcode kopieren</button>
+     <p role="status" id="copy-info"></p>
+     <button type="button" id="pay-manual" class="plain" hidden>Ich habe den Code kopiert</button>
+    </div>
+   </div>
+   <p class="hint">Nach unserer Prüfung zählt jeder volle Euro als ein anonymer Stein. Ist dein Wunschplatz belegt, nehmen wir den nächsten freien.</p>
   </div>
-  <p><label for="paypal-euro">Betrag in Euro (ab 1 €)</label><br><input id="paypal-euro" inputmode="decimal" type="text" maxlength="8" value="1" autocomplete="off"></p>
-  <p class="hint">Keine Gegenleistung oder Spendenbescheinigung. Eine Zahlung reserviert keinen Platz und veröffentlicht keinen Namen. Eingänge werden manuell geprüft.</p>
+  <label class="check" id="skip-row"><input id="pay-skip" type="checkbox"><span>Ohne Platzcode helfen</span></label>
+  <p class="purpose-short">Geben wir den Hausplan dauerhaft auf, bleibt der Rest für Emilys Ausbildung und ihren Start ins Erwachsenenleben.</p>
+  <p class="hint">Keine Reservierung, Gegenleistung oder Spendenbescheinigung.</p>
   <details><summary>Vollständige Zweckregelung</summary><p>Du unterstützt mit einer freiwilligen, unentgeltlichen Zuwendung Bernhard Hüttel für das hier beschriebene private Familienvorhaben. Rechtlicher Empfänger ist Bernhard Hüttel; es handelt sich nicht um eine unmittelbare Schenkung an Emily. Die Beiträge sind zunächst für zusätzliches Eigenkapital für ein eigenes Familienzuhause vorgesehen. Objekt, Kaufzeitpunkt und Gesamtkosten stehen noch nicht fest. Geben wir den Hauswunsch dauerhaft auf, werden die dafür noch verfügbaren Beiträge als zweckgebundene Rücklage zugunsten Emilys geführt, insbesondere für ihre Ausbildung und ihren Start ins Erwachsenenleben. Über diesen Wechsel und die weitere Verwendung informieren wir auf dieser Website. Diese Rücklage bedeutet noch keine automatische Eigentumsübertragung an Emily. Eine freiwillige Rückzahlung allein wegen einer kleinen Gesamtsumme, einer Verzögerung oder dieses vorab beschriebenen Zweckwechsels ist nicht vorgesehen. Gesetzliche Ansprüche, insbesondere auf Rückzahlung, bleiben unberührt. Es werden keine Produkte, Werbeplätze, Eigentumsanteile oder Gravuren verkauft. Zahlungsgebühren können den verfügbaren Betrag mindern; der öffentliche Zähler zeigt bestätigte Beiträge vor Gebühren und abzüglich erfasster Rückzahlungen.</p></details>
-  <p><label><input id="paypal-ack" type="checkbox"> Ich habe die Zweckregelung gelesen und unterstütze freiwillig.</label></p>
+  <label class="check"><input id="paypal-ack" type="checkbox"><span>Ich stimme der Zweckregelung zu und unterstütze freiwillig.</span></label>
   <p id="paypal-status" role="status" class="hint"></p>
   <a id="paypal-continue" class="btn primary full" role="link" aria-disabled="true" rel="noopener noreferrer">Weiter zu PayPal</a>
-  <p class="hint">Zahlung erst bei PayPal bestätigen. Prüfe dort Empfänger, Betrag und mögliche Gebühren. <a href="familienprojekt.html#datenschutz">Datenschutz</a></p>
+  <details id="code-purpose"><summary>Welche Daten werden zugeordnet?</summary><p>Der Code enthält deinen gewünschten Startplatz, den Betrag und eine zufällige Kennung. Er gelangt erst über deine Nachricht zu uns. Beim Abgleich verwenden wir Prüfwerte der Codes, Beträge, Zeitpunkte und Platznummern. Nur belegte Nummern und der Stand des Mosaiks können öffentlich sichtbar werden. Ein Code allein bestätigt keine Zahlung.</p></details>
+  <p class="hint">Bei PayPal prüfst du Empfänger, Betrag und mögliche Gebühren vor der Bestätigung. <a href="familienprojekt.html#datenschutz">Datenschutz</a></p>
  </div>
-</dialog><script defer src="unterstuetzen.js"></script></body>
+</dialog>
+<script type="module" src="unterstuetzen.js?v=13"></script>
+<script type="module" src="stand.js?v=13"></script>
+</body>
 </html>

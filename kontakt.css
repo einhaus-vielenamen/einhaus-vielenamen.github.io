@@ -1,0 +1,56 @@
+/* Projektpost */
+#kontakt{background:#f8f5ec;color:var(--ink);scroll-margin-top:0;border-bottom:1px solid #dfe4db}
+#kontakt .post-layout{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:clamp(2rem,6vw,6.6rem);align-items:center;padding-block:clamp(3.2rem,6.8vw,7.3rem)}
+.post-intro h2{font-size:clamp(2.7rem,5vw,5.25rem);line-height:1.04}
+.post-intro>p:not(.eyebrow){max-width:37ch;text-wrap:pretty;line-height:1.55}
+.post-intro .post-from{font:italic 400 1.65rem/1.26 var(--serif);letter-spacing:-.03em;color:var(--green)}
+.post-card{position:relative;background:var(--white);border:1px solid #d7dace;border-radius:1rem;padding:clamp(1.35rem,3vw,2.7rem);box-shadow:0 12px 30px #17372b0a,0 3px 4px #17372b05;min-width:0}
+.post-heading{padding-right:5rem;min-height:4rem;padding-bottom:1.1rem;border-bottom:1px solid #d8dfd7;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:.32rem}
+.post-heading strong{font:400 clamp(1.38rem,2.15vw,1.87rem)/1.18 var(--serif);letter-spacing:-.03em}
+.post-heading [data-post="address"]{font-size:1rem;line-height:1.4;overflow-wrap:anywhere;user-select:text}
+.post-stamp{position:absolute;top:clamp(1.1rem,2.4vw,2rem);right:clamp(1.2rem,2.7vw,2.4rem);width:3.34rem;padding:.53rem .38rem;background:#ffe5c4;border:2px dashed #d99056;transform:rotate(7deg);border-radius:.2rem}
+.post-stamp img{height:auto;max-width:100%}
+.post-stamp svg{position:absolute;right:60%;width:3.25rem;top:56%;opacity:.62;stroke:#345246;stroke-width:1.55;fill:none}
+#kontakt label{font-size:1rem;font-weight:700;display:block;margin:1.15rem 0 .4rem}
+.post-select{position:relative}
+.post-select select{background:#fff;border:1px solid #91a99f;border-radius:.6rem;position:relative;width:100%;margin:0;padding:.76rem 2.45rem .76rem .86rem;font:400 1rem/1.35 DM,system-ui,sans-serif;cursor:pointer;appearance:none;color:var(--ink);text-overflow:ellipsis}
+.post-select .ic{position:absolute;right:.94rem;top:50%;transform:translateY(-50%);pointer-events:none;width:1.1rem}
+#kontakt .post-help{font-size:1rem;line-height:1.44;margin:.54rem 0 0;color:#465f55;text-wrap:pretty}
+#kontakt .post-actions{display:flex;gap:.5rem 1.35rem;align-items:center;flex-wrap:wrap;margin-top:1.15rem}
+.post-actions .btn{font-size:1rem;background:#104c3d;color:#fffefa;text-decoration:none;padding:.9rem 1.3rem;min-height:3.18rem}
+.post-actions .btn:hover{background:#0b3c30}
+#kontakt .post-note{font-size:.875rem;line-height:1.45;color:#52655b;margin:.72rem 0 0}
+#kontakt [data-post="status"]:not(:empty){font-weight:700;color:var(--green);font-size:.94rem;margin:.5rem 0 0}
+#kontakt .post-draft{scroll-margin-bottom:calc(6.5rem + env(safe-area-inset-bottom, 0px));padding:1rem;margin-top:1rem;background:#eef3ed;border-radius:.6rem;font-size:1rem;line-height:1.47;white-space:pre-line;overflow-wrap:anywhere;user-select:text}
+#kontakt .post-draft p{margin:.65rem 0 0}
+#kontakt .post-current{font-size:1rem;margin-top:1.05rem}
+#rechtliches .post-nav{display:inline-flex;gap:.46rem;align-items:center;font-size:1rem;min-height:44px;font-weight:700}
+.post-quick{font-weight:700;color:var(--green);display:inline-flex;gap:.5rem;align-items:center;min-height:44px}
+@media(min-width:761px) and (max-width:1340px){.links a[href="#kontakt"]{display:none}}
+@media(max-width:850px){
+ #kontakt .post-layout{grid-template-columns:1fr;gap:1.5rem}
+ .post-intro>p:not(.eyebrow){max-width:48ch}
+ .post-intro .post-from{margin-top:.6em}
+ .post-intro h2+p{margin-top:.92rem}
+}
+@media(max-width:560px){
+ #kontakt .post-layout{padding-block:2.55rem}
+ .post-card{padding:1.12rem}
+ .post-heading{padding-right:0;gap:.55rem;min-height:4.85rem}
+ .post-heading strong{display:block;text-wrap:balance;max-width:calc(100% - 4.4rem);font-size:1.25rem}
+ .post-heading [data-post="address"]{font-size:1rem}
+ .post-stamp{width:2.5rem;padding:.33rem;top:.81rem;right:.95rem}
+ .post-stamp svg{width:2rem}
+ #kontakt .post-actions{gap:.15rem;justify-content:center}
+ .post-actions .btn{width:100%}
+ #kontakt .post-note,#kontakt [data-post="status"]{text-align:center;margin-top:.32rem}
+}
+
+.post-heading a[data-post="address"]{text-decoration-color:#8aaca0;text-underline-offset:.2em}
+.post-heading a[data-post="address"]:hover{color:var(--rust)}
+#rechtliches .post-email{overflow-wrap:anywhere}
+body[data-phase="public-demo"] #rechtliches .legal{display:flex;align-items:center;flex-wrap:wrap;gap:.45rem 1.5rem;padding-top:1.75rem;font-size:1rem}
+body[data-phase="public-demo"] #rechtliches .legal a{display:inline-flex;align-items:center;min-height:44px}
+@media(min-width:761px) and (max-width:1340px){
+ body[data-phase="public-demo"] #nav-links a[href="#kontakt"]{display:block}
+}

@@ -2727,11 +2727,14 @@ window.makeLocalQR=function(url){
  const xy=id=>[(id-1)%1000,Math.floor((id-1)/1000)];
  const columns=50,rows=40,groupW=1000/columns,groupH=1000/rows;
  // Ein Feld in der Fernansicht bündelt 20 × 25 Steine. Alle vier Ränder gehören zum Bild.
- function makeWave(named){
+ function makeWave(named,origin){
+   const start=origin?xy(origin):null;
+   const mx=start?(start[0]+.5)/1000:.623,my=start?(start[1]+.5)/1000:.447;
    const parts=[];
    for(let j=0;j<rows;j++)for(let i=0;i<columns;i++){
-     const x=(i+.5)/columns-.623,y=(j+.5)/rows-.447;
-     const stagger=Math.sin(i*31.7+j*19.4)*.042+Math.cos(i*13.4-j*7.1)*.025;
+     const x=(i+.5)/columns-mx,y=(j+.5)/rows-my;
+     const center=start&&i===Math.floor(start[0]/groupW)&&j===Math.floor(start[1]/groupH);
+     const stagger=center?-1:Math.sin(i*31.7+j*19.4)*.042+Math.cos(i*13.4-j*7.1)*.025;
      parts.push({i,j,d:Math.hypot(x*1.1,y)+stagger,size:groupW*groupH});
    }
    for(const id of named){
@@ -2776,7 +2779,7 @@ window.makeLocalQR=function(url){
    const reduced=matchMedia('(prefers-reduced-motion: reduce)');
    const actors=order([...samples.values()]);
    const display=(elem,str)=>{if(elem.textContent!==str)elem.textContent=str};
-   let featured=null,group=[],tiles=null,stage=null,image=null,names=null,last=-1,previous='';
+   let trial=null,featured=null,group=[],tiles=null,stage=null,image=null,names=null,last=-1,previous='';
    let hits=[];
    let t=stops.one,running=false,seen=false,resume=false,inView=false,raf=0,from=0,stamp=-100;
    const ready=()=>photo.complete&&photo.naturalWidth>0;
@@ -2795,8 +2798,10 @@ window.makeLocalQR=function(url){
    function closeup(s){
      const w=W/s.span,h=H*1.2/s.span;
      const cx=5.5+.5*s.mid,cy=4.5+.5*s.near;
-     const left=Math.round(W/2-cx*w+.123*W*s.far);
-     const top=Math.round(H/2-cy*h-.053*H*s.far);
+     const origin=trial?.seat||featured?.seat;
+     const [u,v]=origin?scope.Ort.unit(origin):[.623,.447];
+     const left=Math.round(W/2-cx*w+(u-.5)*W*s.far);
+     const top=Math.round(H/2-cy*h+(v-.5)*H*s.far);
      c.save();
      if(s.far>0)c.globalAlpha=1-ease((s.far-.62)/.38);
      if(!s.far){
@@ -2821,12 +2826,12 @@ window.makeLocalQR=function(url){
        for(let k=0;k<s.count;k++){
          const a=actors[k],x=left+a.x*w,y=top+a.y*h;
          if(x>W||y>H||x+w<0||y+h<0)continue;
-         const own=group[k],fade=ease(s.mid*2);
+         const own=trial?(k===0?trial:null):group[k],fade=ease(s.mid*2);
          if(s.one===1 && (s.near===0||s.near===1) && s.mid===0){
-           hits.push({l:x,u:y,w,h,id:own?.seat||a.value.seat});
+           if(!trial||k!==0)hits.push({l:x,u:y,w,h,id:own?.seat||a.value.seat});
          }
          if(k===0&&s.near<1){
-           const v=featured||a.value,fall=(1-ease(s.one))**2*h*.73;
+           const v=trial||featured||a.value,fall=(1-ease(s.one))**2*h*.73;
            c.save();c.globalAlpha=s.one;
            art().block(c,x+w*.014,y+h*.045-fall,w*.972,h*.933,v,v.seat%19,true);
            c.restore();
@@ -2846,7 +2851,11 @@ window.makeLocalQR=function(url){
    }
    // Nur neue Gruppen zeichnen. Beim Zurückspulen denselben Zustand wiederherstellen.
    function faraway(s){
-     if(!tiles)tiles=makeWave(new Set([...samples.keys(),...placed.keys()]));
+     if(!tiles){
+       const occupied=new Set([...samples.keys(),...placed.keys()]);
+       if(trial?.seat)occupied.add(trial.seat);
+       tiles=makeWave(occupied,trial?.seat||featured?.seat);
+     }
      if(!stage)stage=offscreen(W,H);
      // srcset kann die CSS-Bildgröße ändern. Erst auf die feste Leinwand skalieren,
      // dann alle Ausschnitte in exakt demselben Koordinatensystem aufdecken.
@@ -2877,33 +2886,48 @@ window.makeLocalQR=function(url){
      if(s.polish>0){
        c.save();c.globalAlpha=s.polish;c.drawImage(image.canvas,0,0);c.restore();
      }
-     return s.filled?tiles[s.filled-1].total:samples.size+placed.size;
+     return s.filled?tiles[s.filled-1].total:tiles[0].total-tiles[0].size;
+   }
+   const mark=$('film-pin'),tag=mark.querySelector('span');
+   function finishMarker(stone,finished){
+     mark.hidden=!finished||!stone?.seat;
+     if(mark.hidden){if(mark.dataset.seat){delete mark.dataset.seat;delete mark.dataset.label}return}
+     mark.dataset.seat=String(stone.seat);
+     mark.dataset.label=stone.placeholder?'':stone.name;
+     const [u,v]=scope.Ort.unit(stone.seat);
+     mark.style.left=(100*u)+'%';mark.style.top=(100*v)+'%';
+     mark.classList.toggle('below',v<.48);
+     tag.textContent=stone.name||'Dein Stein';
+     const x=screen.clientWidth*u;
+     tag.style.left=(4+Math.max(8-x,Math.min(-tag.offsetWidth/2,screen.clientWidth-x-tag.offsetWidth-8)))+'px';
    }
    function render(){
      if(!ready()||!c||story.hidden)return;
      const s=state(t);let amount=s.count;hits=[];
      if(s.far>0)amount=faraway(s);
      if(s.far<1){plates();closeup(s)}
-     const first=!!featured&&s.count===1;
+     finishMarker(trial||featured,t===duration);
+     const first=!!(trial||featured)&&s.count===1;
      const step=t===duration?'full':s.far>0?'wide':s.count===120?'names':s.count>10?'more':s.count>1?'ten':s.count===1?'one':'empty';
      const title={empty:'Der Anfang',one:first?'Dein Teststein':'Der erste Stein',ten:'Platz für mehr',more:'Noch mehr Namen',names:'120 Beispielnamen',wide:'Demo im Zeitraffer',full:'Demo komplett'}[step];
      const caption={
        empty:'Das ist ein Beispiel. Die Demo ist kostenlos.',
-       one:first?'Dein Teststein auf Platz '+fmt(featured.seat)+'. Nur du siehst ihn.':'Mit 1 € wählst du einen freien Platz. Auf dem ersten Beispielstein steht „'+actors[0].value.name+'“.',
-       ten:'Für 10 € wählst du zehn freie Plätze. Du kannst sie einzeln oder nebeneinander setzen.',
+       one:trial?.placeholder?'Dein Stein eröffnet die kostenlose Vorschau auf Platz '+fmt(trial.seat)+'.':trial?'„'+trial.name+'“ eröffnet deine Vorschau. Dein Name bleibt auf diesem Gerät.':first?'Dein Teststein auf Platz '+fmt(featured.seat)+'. Nur du siehst ihn.':'Hier beginnt die kostenlose Demo. Auf dem ersten Stein steht „'+actors[0].value.name+'“.',
+       ten:'Zehn Steine, zehn Plätze. In der Demo kannst du sie einzeln oder nebeneinander ausprobieren.',
        more:'Zu jedem Stein gehören eine Farbe und ein Zeichen. Ob ein Name darauf steht, entscheidest du.',
        names:'Tippe auf einen der 120 Beispielnamen. So siehst du seinen Stein und die freien Plätze daneben.',
        wide:'Aus der Nähe erkennst du die Namen. Aus der Ferne siehst du uns drei vor unserem Wunschhaus.',
-       full:featured?'Das Bild ist voll. Dein Teststein auf Platz '+fmt(featured.seat)+' bleibt nur in dieser Demo.':'Alle 1.000 Reihen mit je 1.000 Plätzen sind voll. Der Zähler zeigt nur die kostenlose Demo.'
+       full:trial?.seat?'Hier ist dein Platz Nr. '+fmt(trial.seat)+'. Wen hättest du gern neben dir?':trial?'Eine Million Plätze. Für wen wäre der Platz neben dir?':featured?'Das Bild ist voll. Dein Teststein auf Platz '+fmt(featured.seat)+' bleibt nur in dieser Demo.':'Alle 1.000 Reihen mit je 1.000 Plätzen sind voll. Der Zähler zeigt nur die kostenlose Demo.'
      }[step];
      const amountText=fmt(amount)+(amount===1?' Stein':' Steine');
      display(countLabel,amountText);display(phase,title);display(note,caption);
-     const canOpen=hits.length>0;
+     const canOpen=hits.length>0&&!(trial&&s.count<120);
      if(canOpen!==screen.classList.contains('has-names')){
        screen.classList.toggle('has-names',canOpen);controls();
      }
      if(step!==previous){
        previous=step;
+       $('film-after').hidden=step!=='full';
        for(const b of markers)b.setAttribute('aria-pressed',String(step===b.dataset.film));
      }
      slider.value=String(t);slider.style.setProperty('--value',100*t/duration+'%');
@@ -2914,7 +2938,7 @@ window.makeLocalQR=function(url){
      const label=reduced.matches?(done?'Ersten Stein zeigen':'Ganzes Bild zeigen'):running?'Zeitraffer pausieren':done?'Erneut abspielen':t?'Zeitraffer fortsetzen':'Zeitraffer abspielen';
      play.querySelector('use').setAttribute('href',running?'#pause':'#play');
      for(const btn of [screen,play]){btn.setAttribute('aria-label',label);btn.title=label}
-     if(hits.length){
+     if(hits.length&&!(trial&&state(t).count<120)){
        screen.setAttribute('aria-label','Namensstein vergrößern');screen.title='Namensstein vergrößern';
      }
      $('film-still').hidden=running||t>0;
@@ -2953,7 +2977,7 @@ window.makeLocalQR=function(url){
    play.onclick=toggle;
    screen.onclick=e=>{
      const r=screen.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height;
-     const hit=e.detail?hits.find(v=>x>=v.l&&x<v.l+v.w&&y>=v.u&&y<v.u+v.h):hits[0];
+     const hit=e.detail?hits.find(v=>x>=v.l&&x<v.l+v.w&&y>=v.u&&y<v.u+v.h):trial&&state(t).count<120?null:hits[0];
      if(hit){stop();seen=true;jump(true,hit.id)}
      else toggle();
    };
@@ -2973,7 +2997,9 @@ window.makeLocalQR=function(url){
    }
    $('try-demo').onclick=()=>{stop();seen=true;jump(true)};
    $('demo-back').onclick=()=>{jump(false);render();controls()};
-   $('demo-watch').onclick=()=>{jump(false);run(true)};
+   $('again-short').onclick=()=>{play.focus({preventScroll:true});run(true)};
+   $('demo-watch').onclick=()=>{trial=null;tiles=null;last=-1;jump(false);run(true)};
+   scope.addEventListener('resize',()=>{if(!mark.hidden)finishMarker(trial||featured,t===duration)});
    function refresh(){
      names=null;image=null;last=-1;
      if(ready()){render();visible()}
@@ -3009,7 +3035,17 @@ window.makeLocalQR=function(url){
    if(ready())refresh();else photo.addEventListener('load',refresh);
    return {
      refresh,
+     showName(label,seat=0){
+       // A transient opening frame, never a placement or a reserved number.
+       trial=label||seat?{name:label||'Dein Stein',placeholder:!label,tone:1,mark:2,seat}:null;
+       tiles=null;last=-1;
+       jump(false);stop();t=0;
+       if(ready())run(true);
+       else {seen=false;visible()}
+     },
+     openMap(){stop();seen=true;jump(true)},
      personal(stones){
+       trial=null;
        group=stones.slice(0,10);
        const stone=group[0];featured=stone;tiles=null;last=-1;
        $('demo-watch').hidden=!stone;
@@ -3110,18 +3146,11 @@ window.makeLocalQR=function(url){
      overlay.drawImage(mask,0,0,canvas.width,canvas.height);
    }
    surface.onclick=e=>{
-     if(e.detail===0){get('hero-map').click();return}
+     if(e.detail===0){get('try-name').focus();return}
      const r=surface.getBoundingClientRect();
      const [px,py]=getComputedStyle(photo).objectPosition.split(' ').map(v=>parseFloat(v)/100);
      const n=coordinate(e.clientX-r.left,e.clientY-r.top,r.width,r.height,photo.naturalWidth/photo.naturalHeight||1.8,px,py);
-     // Kleinen Lichtpunkt auf dem Handy auch knapp daneben treffen.
-     const x=(n-1)%1000,y=Math.floor((n-1)/1000);
-     let best=n,distance=11;
-     if(!occupied(bits,n)&&small.length<=160)for(const k of small){
-       const d=Math.hypot((k%1000-x)*r.width/1000,(Math.floor(k/1000)-y)*r.height/1000);
-       if(d<distance){best=k+1;distance=d}
-     }
-     open(best);
+     open(n);
    };
    paint();
    return {
@@ -3246,17 +3275,24 @@ window.makeLocalQR=function(url){
     const c=$(id).getContext('2d');if(!c)return;
     c.clearRect(0,0,1080,274);art().pair(c,a,b,{on});
   }
-  const intro=root.Auftakt.start({art,photo,examples});
-  const pixels=root.Zuhause.titleImage(call,n=>{
-    document.getElementById('sample-title').scrollIntoView();document.getElementById('sample-title').focus({preventScroll:true});
-  });
+  const intro=root.Auftakt.start({art,photo,examples,showFilm:(label,n)=>test.showFilm(label,n)});
+  const choose=n=>{
+    const seat=test.freeNear(n);
+    if(!seat)return;
+    intro.pin.choose(seat,seat!==n);
+  };
+  const pixels=root.Zuhause.titleImage(call,choose);
+  $('explore').onkeydown=e=>{
+    if(!['ArrowLeft','ArrowUp','ArrowDown','ArrowRight'].includes(e.key))return;
+    e.preventDefault();choose(root.Ort.move(intro.pin.seat(),e.key,e.shiftKey?10:1));
+  };
   function board(demo){
    const prefix=demo?'demo':'real',figure=$(prefix+'-figure'),options=$(prefix+'-options');
    const name=demo?'demo':'stone',input=$(name+'-name');
    const get=k=>$(prefix+'-'+k),put=(k,v)=>{get(k).textContent=v};
    const finish=demo?null:$('stone-finish'),form=demo?$('demo-form'):$('personal-stone');
    const samples=new Map(),placed=new Map(),visible=new Map();
-   let movie;
+   let movie,trialLabel='';
    let prev=null,active=null,cent=100,qty=1,linked=true,chosen=[],focus=1,zoom=0,grid=null,seq=0,tone=3,mark=1;
    const bound=(n,title)=>'<button type="button" class="view-key" data-z="'+n+'" aria-pressed="false">'+title+'</button>';
    figure.innerHTML='<div class="zoom-row" role="group" aria-label="Zoom">'+bound(0,'Gesamtbild')+bound(1,'Ausschnitt')+bound(2,'Namen')+'</div>'+
@@ -3527,7 +3563,7 @@ window.makeLocalQR=function(url){
      last={...draft(),linked};$('demo-take').hidden=false;$('take-error').textContent='';
      $('take-choice').textContent='Auswahl übernehmen · '+money(cent);
      $('take-info').textContent='Für '+fmt(total)+(total===1?' Platz. ':' Plätze. ')+(document.body.dataset.phase==='live'?'Die Zahlung bestätigst du später.':'Privater Test ohne Abbuchung.')+' Wir prüfen nur, ob die Nummern frei sind.';
-     for(const seat of numbers)placed.set(seat,{...own(),seat,name:own().name||'Dein Test'});
+     for(const seat of numbers)placed.set(seat,{...own(),seat,name:own().name||'Dein Test',placeholder:!own().name});
      const first=numbers[0];
      let n=numbers.at(-1)%1000000+1;
      while(busy(n)&&n!==first)n=n%1000000+1;
@@ -3540,7 +3576,46 @@ window.makeLocalQR=function(url){
      $('demo-watch').focus({preventScroll:true});
     };
    }
-   return {set,own,pair,redraw,draw,draft,valid:validInput,refreshMovie:()=>movie?.refresh(),
+   return {set,own,pair,redraw,draw,draft,valid:validInput,
+    freeNear(n){
+     for(let i=0;i<1000000;i++){
+       const here=(n-1+i)%1000000+1;
+       if(!busy(here))return here;
+     }
+     return 0;
+    },
+    previewSeat(label,n){
+     if(!demo)return;
+     if(n&&busy(n)){
+       const free=this.freeNear(n);
+       if(free)intro.pin.choose(free,true);
+       n=free;
+     }
+     if(n&&!placed.size&&qty===1&&linked){
+       chosen=[n];get('position').value=n;camera(n,2);update();
+     }
+     if(!placed.size&&(!input.value||input.value===trialLabel)){
+       input.value=trialLabel=label;
+       if(label){tone=1;mark=2;swatches()}
+       update();
+     }
+     return n;
+    },
+    showFilm(label,n){
+     if(!demo)return;
+     n=this.previewSeat(label,n);
+     if(location.hash!=='#demo-steine')history.pushState(null,'','#demo-steine');
+     movie.showName(label,n);
+    },
+    openMap(n){
+     if(!demo)return;
+     if(location.hash!=='#demo-steine')history.pushState(null,'','#demo-steine');
+     if(n)n=this.previewSeat(intro.value(),n);
+     movie.openMap();
+     if(n){camera(n,2);status(chosen.includes(n)?'Deine Auswahl · Platz '+fmt(n):'Demo · Platz '+fmt(n)+' im Mittelpunkt. Tippe auf ein Plus, um ihn auszuwählen.')}
+     else camera(focus,0);
+    },
+    refreshMovie:()=>movie?.refresh(),
     explore(n){
      camera(n,2);
      if(!active)status('Platz '+fmt(n)+' im Mittelpunkt. Tippe auf ein Plus, um einen Platz auszuwählen.');
@@ -3594,7 +3669,7 @@ window.makeLocalQR=function(url){
   photo.addEventListener('load',repaint);texture.onload=repaint;texture.src='mosaik-ton.webp';
   document.fonts?.ready.then(repaint);
   $('hero-map').hidden=false;$('first-stone').hidden=false;
-  $('phone-map').onclick=$('hero-map').onclick=e=>{e.preventDefault();document.getElementById('sample-title').scrollIntoView();document.getElementById('sample-title').focus({preventScroll:true})};
+  $('phone-map').onclick=$('hero-map').onclick=e=>{e.preventDefault();test.openMap(intro.pin.has()?intro.pin.seat():null)};
   return {...main,parse,trialName:intro.value,clearTrial:intro.clear,artist:art,refreshImage:async()=>{await pixels.refresh();main.draw()},icon,showPair,poster:(canvas,item,qr)=>art().poster(canvas.getContext('2d'),photo,item,qr)};
  }
  root.Nachbarn={start,colors,signs,money};
@@ -3649,7 +3724,7 @@ function closeSheet(sheet){
  if(!sheet.open)return;
  if(typeof sheet.close==='function')sheet.close();else{sheet.removeAttribute('open');sheet.dispatchEvent(new Event('close'))}
 }
-for(const sheet of [modal,shareSheet,pictures,$('hello-sheet'),$('euro-sheet')]){
+for(const sheet of [modal,shareSheet,pictures,$('hello-sheet'),$('euro-sheet'),$('story-sheet')]){
  sheet.querySelector('[data-close]').onclick=()=>closeSheet(sheet);
  sheet.addEventListener('close',()=>{
   if(!document.querySelector('dialog[open]'))document.documentElement.classList.remove('overlay');
@@ -3719,7 +3794,7 @@ $('share-comic').onclick=()=>showPicture('bilder/familiencomic-story.jpg','Famil
 $('share-image').onclick=()=>showPicture('bilder/ein-zuhause-hausprojekt.jpg','Ein-Zuhause-fuer-Emily.jpg','Bild zum Teilen','Wunschbild, Projektadresse und Hinweis zum Mithelfen.');
 
 // Immer die bestehende Projektadresse teilen. Keine Eingaben, URL-Parameter oder Zahlungsdaten.
-const shareData={title:'Ein Zuhause für Emily',text:'Ein Zuhause für Emily. Entdecke unser Familienbild aus einer Million Steinen und probiere es kostenlos aus.',url:CONFIG.projectUrl};
+const shareData={title:'Ein Zuhause für Emily',text:'Wo wäre dein Platz? Tippe ins Bild und schau zu, wie aus einer Million Steinen ein Zuhause für Emily entsteht.',url:CONFIG.projectUrl};
 if($('whatsapp')){
  const body=encodeURIComponent(shareData.text+'\n'+shareData.url);
  $('whatsapp').href='https://wa.me/?text='+body;
@@ -3751,15 +3826,17 @@ async function copyProject(){
   $('copy-result').textContent='Kopiere den markierten Link.';
  }
 }
-for(const b of document.querySelectorAll('[data-share]'))b.onclick=shareProject;
+for(const b of document.querySelectorAll('[data-share]'))b.onclick=options;
+$('share-native').hidden=typeof navigator.share!=='function';
+$('share-native').onclick=shareProject;
 for(const b of document.querySelectorAll('[data-copy]'))b.onclick=copyProject;
 const choices=$('first-choice'),dock=$('dock');
 const localOptions=Array.from(document.querySelectorAll('main .actions:not(#first-choice),.wish-buttons,#set-brick'));
-const navPay=document.querySelector('.nav-actions [data-pay]');
+const navPay=document.querySelector('.nav-actions [data-open-paypal]');
 function updateDock(){
  const scrolled=choices.getBoundingClientRect().bottom<(window.innerWidth>760?document.querySelector('.mast').offsetHeight:0);
  const space=window.innerHeight;
- const stage=byId('dein-stein').getBoundingClientRect();
+ const stage=byId('demo-workshop').getBoundingClientRect();
  const demo=byId('demo-steine').getBoundingClientRect();
  const hasChoice=(demo.top<space*.8&&demo.bottom>20)||(stage.top<space*0.7&&stage.bottom>space*0.3)||localOptions.some(group=>{
   const box=group.getBoundingClientRect();
@@ -3958,52 +4035,31 @@ $('download-wish').onclick=async()=>{
    }
    return cells;
  }
- function start({art,photo,examples}){
+ function start({art,photo,examples,showFilm}){
    const get=id=>document.getElementById(id);
-   const name=get('try-name'),prompt=get('hero-prompt'),marker=prompt.querySelector('use');
-   const {clean,valid,family}=root.Ton;
+   const name=get('try-name');
+   const {clean,valid}=root.Ton;
    const reduced=matchMedia('(prefers-reduced-motion: reduce)');
    const value=()=>valid(clean(name.value))?clean(name.value):'';
    const canvas=get('name-film'),button=get('replay-names'),ctx=canvas.getContext('2d');
-   const pair=get('hero-pair').getContext('2d');
-   let left=family,raf=0,atlas=null,aborted=false,hadName=false;
-   // Keep the editable font at 16 px or larger to avoid automatic zoom in mobile Safari.
-   function fitName(){
-     if(!pair)return;
-     pair.font='100px Fraunces, serif';
-     const em=pair.measureText(name.value||name.placeholder).width/100;
-     const scale=Math.min(6.45,34/Math.max(1,em));
-     const width=pair.canvas.getBoundingClientRect().width;
-     name.style.setProperty('--type',scale+'cqw');
-     name.style.setProperty('--fit',String(width?Math.min(1,scale*width/1600):1));
-   }
-   if(root.ResizeObserver)new ResizeObserver(fitName).observe(pair.canvas);
-   else root.addEventListener('resize',fitName);
-   function renderPair(person){
-     if(person)left=person;
-     if(!pair)return;
-     const entered=value(),bad=!valid(clean(name.value));
-     fitName();
+   const pin=root.Ort.start(photo,name,value);
+   let raf=0,atlas=null;
+   function renderPair(){
+     const bad=!valid(clean(name.value));
      name.setAttribute('aria-invalid',String(bad));
+     name.style.fontSize=Math.max(16,Math.min(25,182/Math.max(1,name.value.length*.65)))+'px';
      get('try-warning').hidden=!bad;
-     get('try-warning').textContent=bad?'Bitte nimm einen kurzen Namen ohne Sonderzeichen.':'';
-     pair.clearRect(0,0,1080,274);
-     art().pair(pair,left,{name:' ',tone:1,mark:2},{on:!!entered});
-     prompt.querySelector('span').textContent=entered?'Im Bild ansehen':'Name ausprobieren';
-     marker.setAttribute('href',entered?'#play':'#stift');
-     if(entered&&!hadName&&!reduced.matches&&pair.canvas.animate){
-       pair.canvas.animate([{filter:'brightness(1)'},{filter:'brightness(1.13)'},{filter:'brightness(1)'}],{duration:480});
-     }
-     hadName=!!entered;
+     get('try-warning').textContent=bad?'Bitte gib einen kurzen Namen ein, zum Beispiel „Mia“.':'';
+     pin.position();
    }
    function state(on){
      button.setAttribute('aria-label',on?'Namensanimation überspringen':'Namensanimation wiederholen');
      button.querySelector('use').setAttribute('href',on?'#pause':'#zurueck');
-     get('cover-label').textContent=on?'Namensdemo · KI-Wunschbild':'Wunschbild · KI';
+     get('cover-label').textContent=on?'Namensdemo · KI':'Demo · KI-Wunschbild';
+     get('first-stone').style.visibility=on?'hidden':'visible';
      canvas.hidden=!on;
    }
    function end(){
-     aborted=true;
      if(!atlas)return;
      cancelAnimationFrame(raf);raf=0;state(false);
      atlas.width=atlas.height=1;atlas=null;canvas.width=canvas.height=1;
@@ -4058,8 +4114,17 @@ $('download-wish').onclick=async()=>{
    button.hidden=!ctx;button.onclick=()=>atlas?end():play();
    name.onfocus=end;
    name.oninput=()=>{end();renderPair()};
-   name.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();if(value()){name.blur();play()}}};
-   prompt.onclick=()=>{if(value()){name.blur();play()}else name.focus()};
+   function toFilm(){
+     if(!valid(clean(name.value))){name.focus();return}
+     end();name.blur();showFilm(value(),pin.has()?pin.seat():0);
+   }
+   name.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();toFilm()}};
+   for(const anchor of document.querySelectorAll('a[href="#demo-steine"]:not(#phone-map):not(#hero-map)')){
+     anchor.onclick=e=>{
+       if(e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;
+       e.preventDefault();toFilm();
+     };
+   }
    for(const event of ['pointerdown','keydown'])document.addEventListener(event,e=>{
      if(!button.contains(e.target))end();
    },{capture:true,passive:true});
@@ -4068,10 +4133,7 @@ $('download-wish').onclick=async()=>{
    reduced.addEventListener?.('change',end);
    renderPair();
    const ready=Promise.all([document.fonts.ready,photo.decode()]);
-   ready.then(()=>{
-     renderPair();
-     if(!aborted&&!reduced.matches&&!location.hash&&!location.search&&!document.hidden&&root.scrollY<12)play();
-   }).catch(()=>end());
+   ready.then(()=>renderPair()).catch(()=>end());
 
    const euro=get('euro-sheet'),hello=get('hello-sheet');
    get('one-euro').onclick=()=>openSheet(euro);
@@ -4110,6 +4172,7 @@ $('download-wish').onclick=async()=>{
      make.disabled=false;
    }
    get('greet').onclick=async()=>{
+     if(get('share-sheet').open)closeSheet(get('share-sheet'));
      from.value=value();to.value='';make.disabled=true;openSheet(hello);
      try{await ready;drawCard()}catch{get('hello-error').textContent='Das Bild konnte nicht geladen werden. Bitte lade die Seite neu.'}
    };
@@ -4127,7 +4190,7 @@ $('download-wish').onclick=async()=>{
      }catch{get('hello-error').textContent='Bitte versuche es noch einmal.'}
      finally{make.disabled=false}
    };
-   return {renderPair,value,clear(){name.value='';renderPair()}};
+   return {renderPair,value,pin,clear(){name.value='';pin.reset();renderPair()}};
  }
  root.Auftakt={start,grid,view,duration};
 })(typeof window==='undefined'?globalThis:window);
@@ -4135,5 +4198,5 @@ $('download-wish').onclick=async()=>{
 ;(()=>{
  const id=s=>document.getElementById(s);
  window.Nachbarn.start({call:async()=>({items:[],rows:[]}),inspect:()=>{},transfer:async()=>{}});
- document.querySelectorAll('[data-pay]').forEach(b=>b.onclick=()=>{id('sample-title').scrollIntoView();id('sample-title').focus({preventScroll:true})});
+
 })();
